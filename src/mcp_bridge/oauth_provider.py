@@ -112,7 +112,15 @@ class InMemoryOAuthProvider:
         self, client_info: OAuthClientInformationFull
     ) -> None:
         client_id = secrets.token_urlsafe(24)
-        client_secret = secrets.token_urlsafe(48)
+        # A public client (token_endpoint_auth_method "none": Gemini CLI, native
+        # apps) must not get a secret: the SDK's /token authenticator never reads
+        # one for "none", yet still demands it if the stored client has one, so
+        # every code exchange would fail with "Client secret is required".
+        client_secret = (
+            None
+            if client_info.token_endpoint_auth_method == "none"
+            else secrets.token_urlsafe(48)
+        )
         client_info.client_id = client_id
         client_info.client_secret = client_secret
         client_info.client_id_issued_at = int(time.time())
@@ -127,7 +135,7 @@ class InMemoryOAuthProvider:
         """Mint an authorization code, but withhold it behind the approval gate.
 
         This server is published to the public internet via Tailscale Funnel, and
-        its tools run commands on nativedev. Handing the code straight back to the
+        its tools run commands on this machine. Handing the code straight back to the
         client would let any stranger who finds the URL register and get a token.
         So the redirect goes to our own /approve page instead: the code is only
         released to the client's redirect_uri after the operator secret is entered.

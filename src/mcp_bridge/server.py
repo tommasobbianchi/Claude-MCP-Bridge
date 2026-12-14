@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from hmac import compare_digest
 from html import escape
 from urllib.parse import quote
@@ -19,6 +20,7 @@ from mcp_bridge.audit import get_logger, setup_logging
 from mcp_bridge.config import get_settings
 from mcp_bridge.oauth_provider import InMemoryOAuthProvider
 from mcp_bridge.rate_limiter import ConcurrencyLimiter, RateLimiter
+from mcp_bridge.register_compat import RegisterCompatMiddleware
 from mcp_bridge.tools import register_all_tools
 
 
@@ -30,6 +32,7 @@ def create_app() -> tuple:
     setup_logging(settings.log_dir, settings.log_level, settings.max_log_size_mb)
     logger = get_logger("server")
     logger.info("server_starting", host=settings.host, port=settings.port)
+    server_label = settings.server_name or socket.gethostname()
 
     # OAuth provider and auth settings
     token_store = settings.log_dir / "tokens.json"
@@ -103,7 +106,7 @@ def create_app() -> tuple:
             "<title>Approve MCP connection</title>"
             "<body style='font-family:system-ui;max-width:24rem;margin:4rem auto;padding:0 1rem'>"
             "<h2>Approve MCP connection</h2>"
-            "<p>A client is asking to connect to <b>nativedev</b>. "
+            f"<p>A client is asking to connect to <b>{escape(server_label)}</b>. "
             "Enter the bridge secret to approve.</p>"
             f"{warn}"
             "<form method=post action='/approve'>"
@@ -148,6 +151,9 @@ def create_app() -> tuple:
 
     # Build the Starlette app (includes OAuth routes + auth middleware)
     app = mcp.streamable_http_app()
+    # Accept the DCR shapes of standard OAuth 2.1 clients (Gemini CLI/Web) that
+    # the SDK's /register rejects or mis-defaults. See register_compat.py.
+    app.add_middleware(RegisterCompatMiddleware)
 
     logger.info(
         "server_configured",

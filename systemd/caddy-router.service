@@ -1,3 +1,6 @@
+# Optional, and not installed by scripts/setup.sh: a Caddy reverse proxy in front of
+# the bridge, for servers that publish it some other way than Tailscale Funnel.
+# Template: replace __USER__ and __HOME__ before installing.
 [Unit]
 Description=Caddy Reverse Proxy Router
 After=network-online.target
@@ -5,13 +8,13 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=tommaso
-Group=tommaso
-# Creates /run/caddy owned by tommaso (and removes it on stop). The admin API
+User=__USER__
+Group=__USER__
+# Creates /run/caddy owned by that user (and removes it on stop). The admin API
 # listens on /run/caddy/admin.sock instead of tcp/2019 — see the Caddyfile.
 RuntimeDirectory=caddy
-ExecStart=/home/tommaso/.local/bin/caddy run --config /home/tommaso/.config/caddy/Caddyfile
-ExecReload=/home/tommaso/.local/bin/caddy reload --config /home/tommaso/.config/caddy/Caddyfile
+ExecStart=__HOME__/.local/bin/caddy run --config __HOME__/.config/caddy/Caddyfile
+ExecReload=__HOME__/.local/bin/caddy reload --config __HOME__/.config/caddy/Caddyfile
 Restart=always
 RestartSec=5
 

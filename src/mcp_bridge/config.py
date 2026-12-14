@@ -42,11 +42,19 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8787
     log_level: str = "INFO"
-    public_url: str = ""  # e.g. https://nativedev.tail7d3518.ts.net:10000
+    public_url: str = ""  # e.g. https://my-server.example.ts.net:10000
+    # Name shown on the approval page, so the person typing the secret can see
+    # which machine they are opening. Empty: this machine's hostname.
+    server_name: str = ""
 
     # Audit
     log_dir: Path = Path.home() / ".local/share/mcp-bridge"
     max_log_size_mb: int = 50
+
+    @property
+    def default_dir(self) -> Path:
+        """Where a tool works when the caller names no folder: the first allowed one."""
+        return self.allowed_dirs[0]
 
     @property
     def static_client_ids(self) -> list[str]:

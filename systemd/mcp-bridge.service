@@ -1,3 +1,5 @@
+# Template. scripts/setup.sh fills in __USER__, __HOME__, __DIR__ and __UV__ and
+# installs the result as /etc/systemd/system/mcp-bridge.service.
 [Unit]
 Description=Claude MCP Bridge Server
 After=network-online.target tailscaled.service
@@ -5,13 +7,13 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=tommaso
-Group=tommaso
-WorkingDirectory=/home/tommaso/projects/Claude_MCP_Bridge
-ExecStart=/home/tommaso/.local/bin/uv run mcp-bridge
+User=__USER__
+Group=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__UV__ run mcp-bridge
 Restart=always
 RestartSec=5
-Environment=PATH=/home/tommaso/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=__HOME__/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 # Security hardening
 NoNewPrivileges=yes

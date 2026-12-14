@@ -21,7 +21,7 @@ def register(
     @mcp.tool()
     async def run_command(
         command: str,
-        working_directory: str = "~/projects",
+        working_directory: str = "",
         timeout_seconds: int = 60,
     ) -> str:
         """Execute a bash command on the remote server.
@@ -31,7 +31,8 @@ def register(
 
         Args:
             command: Bash command to execute
-            working_directory: Working directory (must be in allowed list)
+            working_directory: Working directory (must be in the allowed list;
+                empty means the first allowed directory)
             timeout_seconds: Timeout in seconds (default 60, max 300)
         """
         from mcp_bridge.audit import get_logger, truncate_for_log
@@ -39,7 +40,9 @@ def register(
 
         await rate_limiter.check("run_command")
 
-        cwd = validate_path(working_directory, settings.allowed_dirs)
+        cwd = validate_path(
+            working_directory or str(settings.default_dir), settings.allowed_dirs
+        )
         validate_command(command, settings.blocked_commands)
         timeout_seconds = min(timeout_seconds, 300)
 

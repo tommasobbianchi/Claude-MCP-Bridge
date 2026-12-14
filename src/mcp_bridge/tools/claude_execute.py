@@ -22,7 +22,7 @@ def register(
     @mcp.tool()
     async def claude_execute(
         prompt: str,
-        working_directory: str = "~/projects",
+        working_directory: str = "",
         max_turns: int = 5,
         timeout_seconds: int = 300,
         output_format: str = "text",
@@ -34,8 +34,9 @@ def register(
 
         Args:
             prompt: The instruction/prompt to execute
-            working_directory: Working directory (must be in allowed list)
-            max_turns: Maximum agentic turns (default 5, max 20)
+            working_directory: Working directory (must be in the allowed list;
+                empty means the first allowed directory)
+            max_turns: Maximum agentic turns (default 5, max 1500)
             timeout_seconds: Global timeout in seconds (default 300, max 600)
             output_format: Output format: "text" or "json"
         """
@@ -44,8 +45,10 @@ def register(
 
         await rate_limiter.check("claude_execute")
 
-        cwd = validate_path(working_directory, settings.allowed_dirs)
-        max_turns = min(max_turns, 20)
+        cwd = validate_path(
+            working_directory or str(settings.default_dir), settings.allowed_dirs
+        )
+        max_turns = min(max_turns, 1500)
         timeout_seconds = min(timeout_seconds, settings.claude_max_timeout)
 
         await concurrency_limiter.acquire()
